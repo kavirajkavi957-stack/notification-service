@@ -16,11 +16,22 @@ public class NotificationListener {
         this.store = store;
     }
 
-    @KafkaListener(topics = "order-created")
-    public void onOrderCreated(String message) {
-        String[] parts = message.split(",");
-        String text = "Order " + parts[0].trim() + " confirmed: "
-                + parts[2].trim() + " x product " + parts[1].trim();
+    // message format: orderId,productId,quantity,total
+    @KafkaListener(topics = "payment-completed")
+    public void onPaymentCompleted(String message) {
+        String[] p = message.split(",");
+        add("Order " + p[0].trim() + " paid: " + p[2].trim() + " x product " + p[1].trim()
+                + ", total " + p[3].trim());
+    }
+
+    @KafkaListener(topics = "payment-failed")
+    public void onPaymentFailed(String message) {
+        String[] p = message.split(",");
+        add("Order " + p[0].trim() + " payment FAILED: " + p[2].trim() + " x product " + p[1].trim()
+                + ", total " + p[3].trim() + ". The stock was released.");
+    }
+
+    private void add(String text) {
         log.info("Sending notification: {}", text);
         store.add(text);
     }
