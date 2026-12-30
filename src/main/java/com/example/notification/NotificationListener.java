@@ -31,6 +31,13 @@ public class NotificationListener {
                 + ", total " + p[3].trim() + ". The stock was released.");
     }
 
+    @KafkaListener(topics = "stock-rejected")
+    public void onStockRejected(String message) {
+        String[] p = message.split(",");
+        add("Order " + p[0].trim() + " rejected: not enough stock for " + p[2].trim()
+                + " x product " + p[1].trim() + ".");
+    }
+
     private void add(String text) {
         log.info("Sending notification: {}", text);
         store.add(text);
